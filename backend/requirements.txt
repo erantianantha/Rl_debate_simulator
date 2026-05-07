@@ -1,0 +1,12 @@
+fastapi==0.136.1
+uvicorn[standard]==0.46.0
+pydantic==2.13.4
+python-dotenv==1.2.2
+openai==2.35.0
+httpx==0.28.1
+pettingzoo==1.26.1
+gymnasium==1.2.3
+numpy==2.4.4
+scipy==1.15.3
+websockets==15.0.1
+aiofiles==24.1.0
