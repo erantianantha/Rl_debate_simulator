@@ -99,9 +99,9 @@ function ApiKeyRow({ label, placeholder, value, onChange }: any) {
 }
 
 const DEFAULTS = {
-  proposerModel: "gpt-4-turbo-preview",
-  opponentModel: "claude-3-5-sonnet-20241022",
-  evaluatorModel: "gpt-4o-mini",
+  proposerModel: "openai/gpt-4-turbo",
+  opponentModel: "gemini-1.5-pro",
+  evaluatorModel: "gemini-1.5-flash",
   temperature: 0.85,
   maxTokens: 512,
   maxTurns: 12,
@@ -114,7 +114,7 @@ const DEFAULTS = {
   humanVoting: true,
   alphaLogic: 0.85, alphaEmotion: 0.15, alphaAggression: 0.4, alphaHumor: 0.2, alphaConfidence: 0.9,
   nexusLogic: 0.6, nexusEmotion: 0.4, nexusAggression: 0.7, nexusHumor: 0.5, nexusConfidence: 0.75,
-  openaiKey: "", anthropicKey: "", groqKey: "", googleKey: "",
+  openRouterKey: "", googleKey: "",
 };
 
 export default function SettingsPage() {
@@ -150,10 +150,8 @@ export default function SettingsPage() {
 
       {/* API Keys */}
       <Section title="API Keys" icon="🔑">
-        <ApiKeyRow label="OpenAI API Key" placeholder="sk-..." value={s.openaiKey} onChange={set("openaiKey")} />
-        <ApiKeyRow label="Anthropic API Key" placeholder="sk-ant-..." value={s.anthropicKey} onChange={set("anthropicKey")} />
-        <ApiKeyRow label="Groq API Key" placeholder="gsk_..." value={s.groqKey} onChange={set("groqKey")} />
-        <ApiKeyRow label="Google AI API Key" placeholder="AIza..." value={s.googleKey} onChange={set("googleKey")} />
+        <ApiKeyRow label="OpenRouter API Key" placeholder="sk-or-..." value={s.openRouterKey} onChange={set("openRouterKey")} />
+        <ApiKeyRow label="Google Gemini API Key" placeholder="AIza..." value={s.googleKey} onChange={set("googleKey")} />
         <p style={{ fontSize: "11px", color: "var(--text-muted)", marginTop: "12px" }}>
           Keys are stored in browser localStorage and sent to the backend at runtime. Never committed to git.
         </p>
@@ -161,12 +159,12 @@ export default function SettingsPage() {
 
       {/* Models */}
       <Section title="Model Selection" icon="🤖">
-        <SelectRow label="ALPHA (Proposer) Model" desc="LLM powering the proposer agent" value={s.proposerModel} onChange={set("proposerModel")}
-          options={["gpt-4-turbo-preview","gpt-4o","gpt-4o-mini","claude-3-5-sonnet-20241022","claude-3-haiku-20240307","gemini-1.5-pro","llama-3.1-70b-versatile"]} />
-        <SelectRow label="NEXUS (Opponent) Model" desc="LLM powering the opponent agent" value={s.opponentModel} onChange={set("opponentModel")}
-          options={["claude-3-5-sonnet-20241022","gpt-4-turbo-preview","gpt-4o","gpt-4o-mini","gemini-1.5-pro","llama-3.1-70b-versatile"]} />
-        <SelectRow label="Evaluator Model" desc="Scores logic, evidence, persuasion per turn" value={s.evaluatorModel} onChange={set("evaluatorModel")}
-          options={["gpt-4o-mini","gpt-4o","claude-3-haiku-20240307","gemini-1.5-flash"]} />
+        <SelectRow label="ALPHA (Proposer) Model" desc="LLM powering the proposer agent (via OpenRouter)" value={s.proposerModel} onChange={set("proposerModel")}
+          options={["openai/gpt-4-turbo","openai/gpt-4o","anthropic/claude-3.5-sonnet","google/gemini-1.5-pro","meta-llama/llama-3.1-70b-instruct"]} />
+        <SelectRow label="NEXUS (Opponent) Model" desc="LLM powering the opponent agent (via Gemini)" value={s.opponentModel} onChange={set("opponentModel")}
+          options={["gemini-1.5-pro","gemini-1.5-flash","gemini-2.0-flash"]} />
+        <SelectRow label="Evaluator Model" desc="Scores logic, evidence, persuasion per turn (via Gemini)" value={s.evaluatorModel} onChange={set("evaluatorModel")}
+          options={["gemini-1.5-flash","gemini-1.5-pro"]} />
         <SliderRow label="Temperature" desc="Controls response creativity (0=deterministic, 1=creative)" value={s.temperature} min={0} max={1} step={0.05} onChange={set("temperature")} />
         <SliderRow label="Max Tokens per Turn" desc="Token budget per debate argument" value={s.maxTokens} min={128} max={1024} step={64} onChange={set("maxTokens")} color="#10b981" />
       </Section>
