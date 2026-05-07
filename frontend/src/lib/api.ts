@@ -57,12 +57,27 @@ export interface StartDebateParams {
   max_turns?: number;
 }
 
+// ── Helper to attach API keys from local storage ────────────────────────────
+function getHeaders() {
+  let settings: any = {};
+  if (typeof window !== "undefined") {
+    try {
+      settings = JSON.parse(localStorage.getItem("debate_settings") || "{}");
+    } catch (e) {}
+  }
+  return {
+    "Content-Type": "application/json",
+    "X-OpenRouter-Key": settings.openRouterKey || "",
+    "X-Google-Key": settings.googleKey || "",
+  };
+}
+
 // ── Debate API ──────────────────────────────────────────────────────────────
 
 export async function startDebate(params: StartDebateParams): Promise<DebateState> {
   const res = await fetch(`${API_BASE}/api/debates`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: getHeaders(),
     body: JSON.stringify({
       topic: params.topic,
       proposer_model: params.proposer_model ?? "openai/gpt-4-turbo",
@@ -80,7 +95,7 @@ export async function advanceTurn(
 ): Promise<DebateState> {
   const res = await fetch(`${API_BASE}/api/debates/${debateId}/turn`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: getHeaders(),
     body: JSON.stringify({ action: action ?? "" }),
   });
   if (!res.ok) throw new Error(`Failed to advance turn: ${res.statusText}`);

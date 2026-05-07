@@ -13,10 +13,10 @@ import asyncio
 from typing import Literal
 
 from app.core.config import (
-    OPENROUTER_API_KEY, GOOGLE_API_KEY,
     PROPOSER_MODEL, OPPONENT_MODEL, EVALUATOR_MODEL,
     MAX_TOKENS_PER_TURN, DEBATE_TEMPERATURE,
 )
+import app.core.config as config
 
 OPENROUTER_BASE = "https://openrouter.ai/api/v1/chat/completions"
 GOOGLE_BASE     = "https://generativelanguage.googleapis.com/v1beta/models"
@@ -61,11 +61,11 @@ async def call_openrouter(
     temperature: float = DEBATE_TEMPERATURE,
 ) -> str:
     """Call OpenRouter API. Returns generated text or raises on error."""
-    if not OPENROUTER_API_KEY or OPENROUTER_API_KEY.startswith("sk-or-..."):
+    if not config.OPENROUTER_API_KEY or config.OPENROUTER_API_KEY.startswith("sk-or-..."):
         raise ValueError("OPENROUTER_API_KEY not configured")
 
     headers = {
-        "Authorization": f"Bearer {OPENROUTER_API_KEY}",
+        "Authorization": f"Bearer {config.OPENROUTER_API_KEY}",
         "Content-Type": "application/json",
         "HTTP-Referer": "http://localhost:3000",
         "X-Title": "AI Debate Simulator",
@@ -94,12 +94,12 @@ async def call_gemini(
     system: str = "",
 ) -> str:
     """Call Google Gemini API. Returns generated text or raises on error."""
-    if not GOOGLE_API_KEY or GOOGLE_API_KEY.startswith("AIza..."):
+    if not config.GOOGLE_API_KEY or config.GOOGLE_API_KEY.startswith("AIza..."):
         raise ValueError("GOOGLE_API_KEY not configured")
 
     # Gemini uses a different model ID format
     gemini_model = model if model.startswith("gemini") else "gemini-1.5-pro"
-    url = f"{GOOGLE_BASE}/{gemini_model}:generateContent?key={GOOGLE_API_KEY}"
+    url = f"{GOOGLE_BASE}/{gemini_model}:generateContent?key={config.GOOGLE_API_KEY}"
 
     contents = []
     if system:
