@@ -113,7 +113,7 @@ export async function getDebate(debateId: string): Promise<DebateState> {
 export async function startTraining(config?: object): Promise<{ status: string }> {
   const res = await fetch(`${API_BASE}/training/start`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: getHeaders(),
     body: JSON.stringify(config ?? {}),
   });
   if (!res.ok) throw new Error("Failed to start training");

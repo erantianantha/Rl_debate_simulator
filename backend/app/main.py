@@ -6,11 +6,12 @@ import json
 from contextlib import asynccontextmanager
 from typing import Set
 
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect, HTTPException
+from fastapi import FastAPI, WebSocket, WebSocketDisconnect, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 from app.core.config import CORS_ORIGINS, API_HOST, API_PORT, DEBUG
+import app.core.config as config
 from app.rl.trainer import DebateTrainer
 from app.api.endpoints import router as debate_router
 
@@ -86,7 +87,11 @@ class TrainingConfig(BaseModel):
 
 
 @app.post("/training/start")
-async def start_training(cfg: TrainingConfig | None = None):
+async def start_training(request: Request, cfg: TrainingConfig | None = None):
+    if request.headers.get("x-openrouter-key"):
+        config.OPENROUTER_API_KEY = request.headers.get("x-openrouter-key")
+    if request.headers.get("x-google-key"):
+        config.GOOGLE_API_KEY = request.headers.get("x-google-key")
     if cfg:
         trainer.update_config({k: v for k, v in cfg.model_dump().items() if v is not None})
     loop = asyncio.get_event_loop()
