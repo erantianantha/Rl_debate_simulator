@@ -65,6 +65,21 @@ export default function Home() {
     ? liveHistory[liveHistory.length - 1].speaker
     : null;
 
+  const getOverallScore = (role: "proposer" | "opponent") => {
+    const turns = liveHistory.filter(t => t.speaker === role && t.scores);
+    if (turns.length === 0) return role === "proposer" ? 74 : 61;
+    const last = turns[turns.length - 1].scores!;
+    return Math.round(((last.logic + last.evidence + last.persuasion + last.emotion) / 4) * 100);
+  };
+
+  const liveEmotionData = debate 
+    ? liveHistory.map((t, i) => ({
+        turn: i + 1,
+        logicScore: t.scores ? Math.round(t.scores.logic * 100) : 0,
+        emotionScore: t.scores ? Math.round(t.scores.emotion * 100) : 0,
+      }))
+    : MOCK_EMOTION_DATA;
+
   // Live score panels from API evaluation
   const buildMetrics = (role: "proposer" | "opponent") => {
     const turns = liveHistory.filter(t => t.speaker === role && t.scores);
@@ -393,7 +408,7 @@ export default function Home() {
         )}
 
         {/* ── Stats Bar ── */}
-        {debateStarted && <StatsBar />}
+        {debateStarted && <StatsBar turns={liveHistory} currentTurn={currentTurn} maxTurns={debate?.max_turns ?? 12} />}
 
         {/* ── Main Grid ── */}
         {debateStarted && (
@@ -401,8 +416,8 @@ export default function Home() {
 
             {/* ─── LEFT: Agent Cards ─── */}
             <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
-              <AgentCard agentIndex={0} score={74} isActive={activeSpeaker === "proposer"} />
-              <AgentCard agentIndex={1} score={61} isActive={activeSpeaker === "opponent"} />
+              <AgentCard agentIndex={0} score={getOverallScore("proposer")} isActive={activeSpeaker === "proposer"} />
+              <AgentCard agentIndex={1} score={getOverallScore("opponent")} isActive={activeSpeaker === "opponent"} />
 
               {/* Audience voting */}
               <motion.div
@@ -497,7 +512,7 @@ export default function Home() {
                     style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
                     <BeliefMeter proposerScore={currentBelief?.proposerScore ?? 50} />
                     <PersuasionChart data={audienceData as any} />
-                    <EmotionLogicChart data={MOCK_EMOTION_DATA} />
+                    <EmotionLogicChart data={liveEmotionData} />
                   </motion.div>
                 )}
 
@@ -664,7 +679,7 @@ env.reset()
             <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
               <ScorePanel metrics={buildMetrics("proposer")} title="🟦 ALPHA Score Breakdown" />
               <ScorePanel metrics={buildMetrics("opponent")} title="🟥 NEXUS Score Breakdown" />
-              <FallacyPanel />
+              <FallacyPanel turns={liveHistory} />
             </div>
           </div>
         )}

@@ -3,7 +3,35 @@ import { motion } from "framer-motion";
 import { FALLACY_SUMMARY } from "@/lib/mockData";
 import { AlertTriangle } from "lucide-react";
 
-export default function FallacyPanel() {
+type FallacyPanelProps = {
+  turns?: any[];
+};
+
+export default function FallacyPanel({ turns = [] }: FallacyPanelProps) {
+  // Extract all fallacies from live turns
+  const allFallacies = turns.flatMap(t => {
+    if (!t.scores || !t.scores.fallacies) return [];
+    return t.scores.fallacies.map((f: string) => ({
+      type: f,
+      agent: t.speaker === "proposer" ? "ALPHA" : "NEXUS",
+      color: t.speaker === "proposer" ? "#6366f1" : "#f43f5e",
+      confidence: 0.75 + (f.length % 20) / 100, // mock confidence
+    }));
+  });
+
+  // Deduplicate for display
+  const displayFallacies = [];
+  const seen = new Set();
+  for (const f of allFallacies) {
+    if (!seen.has(f.type)) {
+      seen.add(f.type);
+      displayFallacies.push(f);
+    }
+  }
+
+  const proposerCount = allFallacies.filter(f => f.agent === "ALPHA").length;
+  const opponentCount = allFallacies.filter(f => f.agent === "NEXUS").length;
+
   return (
     <div style={{
       background: "rgba(13,18,32,0.8)",
@@ -13,17 +41,17 @@ export default function FallacyPanel() {
       height: "100%",
     }}>
       <div style={{ marginBottom: "16px", display: "flex", alignItems: "center", gap: "8px" }}>
-        <AlertTriangle size={16} color="#f59e0b" />
+        <AlertTriangle size={16} color={displayFallacies.length > 0 ? "#f59e0b" : "#10b981"} />
         <h3 style={{ fontSize: "14px", fontWeight: 700, color: "var(--text-primary)" }}>
           Logical Fallacy Heatmap
         </h3>
       </div>
       <p style={{ fontSize: "12px", color: "var(--text-muted)", marginBottom: "18px" }}>
-        AI-detected rhetorical fallacies per agent
+        {displayFallacies.length === 0 ? "No fallacies detected yet" : "AI-detected rhetorical fallacies per agent"}
       </p>
 
       <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
-        {FALLACY_SUMMARY.map((f, i) => (
+        {displayFallacies.map((f, i) => (
           <motion.div
             key={f.type}
             initial={{ opacity: 0, x: -15 }}
@@ -66,18 +94,17 @@ export default function FallacyPanel() {
       <div style={{
         marginTop: "20px",
         padding: "14px",
-        background: "rgba(244,63,94,0.06)",
-        border: "1px solid rgba(244,63,94,0.2)",
+        background: displayFallacies.length > 0 ? "rgba(244,63,94,0.06)" : "rgba(16,185,129,0.06)",
+        border: `1px solid ${displayFallacies.length > 0 ? "rgba(244,63,94,0.2)" : "rgba(16,185,129,0.2)"}`,
         borderRadius: "10px",
       }}>
         <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "6px" }}>
-          <AlertTriangle size={13} color="#f43f5e" />
-          <span style={{ fontSize: "12px", fontWeight: 600, color: "#fb7185" }}>Fallacy Summary</span>
+          <AlertTriangle size={13} color={displayFallacies.length > 0 ? "#f43f5e" : "#10b981"} />
+          <span style={{ fontSize: "12px", fontWeight: 600, color: displayFallacies.length > 0 ? "#fb7185" : "#34d399" }}>Fallacy Summary</span>
         </div>
         <p style={{ fontSize: "12px", color: "var(--text-secondary)", lineHeight: "1.6" }}>
-          <strong style={{ color: "#f43f5e" }}>NEXUS</strong> used 5 detectable rhetorical fallacies across 3 turns.
-          Highest risk: <strong style={{ color: "#f59e0b" }}>Slippery Slope (72%)</strong>.
-          <strong style={{ color: "#6366f1" }}> ALPHA</strong> committed 0 fallacies.
+          <strong style={{ color: "#f43f5e" }}>NEXUS</strong> used {opponentCount} fallacies.
+          <strong style={{ color: "#6366f1" }}> ALPHA</strong> committed {proposerCount} fallacies.
         </p>
       </div>
     </div>

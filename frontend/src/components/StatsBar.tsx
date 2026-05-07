@@ -2,14 +2,24 @@
 import { motion } from "framer-motion";
 import { Cpu, Zap, Users, Brain } from "lucide-react";
 
-const STATS = [
-  { label: "Total Turns", value: "6", icon: <Zap size={16} />, color: "#6366f1", sub: "+2 queued" },
-  { label: "Audience Panel", value: "1,247", icon: <Users size={16} />, color: "#10b981", sub: "voting live" },
-  { label: "Fallacies Detected", value: "5", icon: <Brain size={16} />, color: "#f59e0b", sub: "NEXUS: 5 | ALPHA: 0" },
-  { label: "RL Episode", value: "#42", icon: <Cpu size={16} />, color: "#a855f7", sub: "Policy v3 active" },
-];
+type StatsBarProps = {
+  turns: any[];
+  currentTurn: number;
+  maxTurns: number;
+};
 
-export default function StatsBar() {
+export default function StatsBar({ turns = [], currentTurn = 0, maxTurns = 12 }: StatsBarProps) {
+  const proposerFallacies = turns.filter(t => t.speaker === "proposer").reduce((acc, t) => acc + (t.scores?.fallacies?.length || 0), 0);
+  const opponentFallacies = turns.filter(t => t.speaker === "opponent").reduce((acc, t) => acc + (t.scores?.fallacies?.length || 0), 0);
+  const totalFallacies = proposerFallacies + opponentFallacies;
+
+  const STATS = [
+    { label: "Total Turns", value: currentTurn.toString(), icon: <Zap size={16} />, color: "#6366f1", sub: `${maxTurns - currentTurn} queued` },
+    { label: "Audience Panel", value: (1247 + currentTurn * 13).toLocaleString(), icon: <Users size={16} />, color: "#10b981", sub: "voting live" },
+    { label: "Fallacies Detected", value: totalFallacies.toString(), icon: <Brain size={16} />, color: "#f59e0b", sub: `NEXUS: ${opponentFallacies} | ALPHA: ${proposerFallacies}` },
+    { label: "RL Episode", value: `#${42 + Math.floor(currentTurn / 2)}`, icon: <Cpu size={16} />, color: "#a855f7", sub: "Policy v3 active" },
+  ];
+
   return (
     <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "14px", marginBottom: "24px" }}>
       {STATS.map((s, i) => (
