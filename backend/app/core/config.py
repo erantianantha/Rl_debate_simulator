@@ -15,8 +15,8 @@ GOOGLE_API_KEY       = os.getenv("GOOGLE_API_KEY", "")
 # NEXUS (opponent) → Google Gemini
 # EVALUATOR        → Gemini 1.5 Flash (fastest + cheapest for scoring)
 PROPOSER_MODEL       = os.getenv("PROPOSER_MODEL",  "openai/gpt-4-turbo")
-OPPONENT_MODEL       = os.getenv("OPPONENT_MODEL",  "gemini-1.5-pro")
-EVALUATOR_MODEL      = os.getenv("EVALUATOR_MODEL", "gemini-1.5-flash")
+OPPONENT_MODEL       = os.getenv("OPPONENT_MODEL",  "gemini-2.5-pro")
+EVALUATOR_MODEL      = os.getenv("EVALUATOR_MODEL", "gemini-2.5-flash")
 
 # ── RL Hyperparameters ────────────────────────────────────────────────────────
 RL_ALGORITHM         = os.getenv("RL_ALGORITHM",        "PPO")

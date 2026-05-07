@@ -81,7 +81,7 @@ export async function startDebate(params: StartDebateParams): Promise<DebateStat
     body: JSON.stringify({
       topic: params.topic,
       proposer_model: params.proposer_model ?? "openai/gpt-4-turbo",
-      opponent_model: params.opponent_model ?? "gemini-1.5-pro",
+      opponent_model: params.opponent_model ?? "gemini-2.5-pro",
       max_turns: params.max_turns ?? 12,
     }),
   });

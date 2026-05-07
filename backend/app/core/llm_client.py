@@ -98,7 +98,7 @@ async def call_gemini(
         raise ValueError("GOOGLE_API_KEY not configured")
 
     # Gemini uses a different model ID format
-    gemini_model = model if model.startswith("gemini") else "gemini-1.5-pro"
+    gemini_model = model if model.startswith("gemini") else "gemini-2.5-pro"
     url = f"{GOOGLE_BASE}/{gemini_model}:generateContent?key={config.GOOGLE_API_KEY}"
 
     contents = []

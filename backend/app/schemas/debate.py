@@ -47,7 +47,7 @@ class DebateState(BaseModel):
 class StartDebateRequest(BaseModel):
     topic: str
     proposer_model: str = "openai/gpt-4-turbo"
-    opponent_model: str = "gemini-1.5-pro"
+    opponent_model: str = "gemini-2.5-pro"
     max_turns: int = 12
 
 class AdvanceTurnRequest(BaseModel):

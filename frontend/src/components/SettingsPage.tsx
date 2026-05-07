@@ -100,8 +100,8 @@ function ApiKeyRow({ label, placeholder, value, onChange }: any) {
 
 const DEFAULTS = {
   proposerModel: "openai/gpt-4-turbo",
-  opponentModel: "gemini-1.5-pro",
-  evaluatorModel: "gemini-1.5-flash",
+  opponentModel: "gemini-2.5-pro",
+  evaluatorModel: "gemini-2.5-flash",
   temperature: 0.85,
   maxTokens: 512,
   maxTurns: 12,
@@ -162,9 +162,9 @@ export default function SettingsPage() {
         <SelectRow label="ALPHA (Proposer) Model" desc="LLM powering the proposer agent (via OpenRouter)" value={s.proposerModel} onChange={set("proposerModel")}
           options={["openai/gpt-4-turbo","openai/gpt-4o","anthropic/claude-3.5-sonnet","google/gemini-1.5-pro","meta-llama/llama-3.1-70b-instruct"]} />
         <SelectRow label="NEXUS (Opponent) Model" desc="LLM powering the opponent agent (via Gemini)" value={s.opponentModel} onChange={set("opponentModel")}
-          options={["gemini-1.5-pro","gemini-1.5-flash","gemini-2.0-flash"]} />
+          options={["gemini-2.5-pro","gemini-2.5-flash","gemini-3.1-pro-preview"]} />
         <SelectRow label="Evaluator Model" desc="Scores logic, evidence, persuasion per turn (via Gemini)" value={s.evaluatorModel} onChange={set("evaluatorModel")}
-          options={["gemini-1.5-flash","gemini-1.5-pro"]} />
+          options={["gemini-2.5-flash","gemini-2.5-pro"]} />
         <SliderRow label="Temperature" desc="Controls response creativity (0=deterministic, 1=creative)" value={s.temperature} min={0} max={1} step={0.05} onChange={set("temperature")} />
         <SliderRow label="Max Tokens per Turn" desc="Token budget per debate argument" value={s.maxTokens} min={128} max={1024} step={64} onChange={set("maxTokens")} color="#10b981" />
       </Section>
